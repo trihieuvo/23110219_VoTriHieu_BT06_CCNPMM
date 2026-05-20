@@ -1,0 +1,22 @@
+info:
+  name: GetProducts
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8080/v1/api/products?keyword=sony&category=6a042eeb9cb64ba5f0ece0b1
+  params:
+    - name: keyword
+      value: sony
+      type: query
+    - name: category
+      value: 6a042eeb9cb64ba5f0ece0b1
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
