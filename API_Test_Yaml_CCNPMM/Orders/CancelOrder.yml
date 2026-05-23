@@ -5,8 +5,10 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8888/v1/api/orders/ORDER_ID_HERE/cancel
-  auth: inherit
+  url: http://localhost:8080/v1/api/orders/ORDER_ID_HERE/cancel
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
 
 settings:
   encodeUrl: true

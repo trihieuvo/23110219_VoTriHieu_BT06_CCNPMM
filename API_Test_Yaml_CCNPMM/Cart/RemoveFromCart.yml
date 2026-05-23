@@ -5,8 +5,10 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8888/v1/api/cart/PRODUCT_ID_HERE
-  auth: inherit
+  url: http://localhost:8080/v1/api/cart/PRODUCT_ID_HERE
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
 
 settings:
   encodeUrl: true

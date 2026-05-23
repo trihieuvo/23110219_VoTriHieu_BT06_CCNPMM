@@ -5,15 +5,19 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8888/v1/api/orders/checkout
-  auth: inherit
-  body: json
-
-json:
-  address: "123 Main St"
-  phone: "0123456789"
-  notes: "Please deliver fast"
-  paymentMethod: "COD"
+  url: http://localhost:8080/v1/api/orders/checkout
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
+  body:
+    type: json
+    data: |-
+      {
+        "address": "123 Main St",
+        "phone": "0123456789",
+        "notes": "Please deliver fast",
+        "paymentMethod": "COD"
+      }
 
 settings:
   encodeUrl: true

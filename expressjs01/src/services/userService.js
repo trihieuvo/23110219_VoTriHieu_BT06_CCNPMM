@@ -9,8 +9,10 @@ const createUserService = async (name, email, password) => {
         //check user exist
         const user = await User.findOne({ email });
         if (user) {
-            console.log(`>>> user exist, chọn 1 email khác: ${email}`);
-            return null;
+            return {
+                EC: 1,
+                EM: "Email đã tồn tại, vui lòng chọn email khác"
+            };
         }
 
         //hash user password
@@ -22,11 +24,18 @@ const createUserService = async (name, email, password) => {
             password: hashPassword,
             role: "User"
         })
-        return result;
+        return {
+            EC: 0,
+            EM: "Đăng ký tài khoản thành công",
+            data: result
+        };
 
     } catch (error) {
         console.log(error);
-        return null;
+        return {
+            EC: -1,
+            EM: "Lỗi hệ thống khi đăng ký"
+        };
     }
 }
 
@@ -45,6 +54,7 @@ const loginService = async (email1, password) => {
             } else {
                 //create an access token
                 const payload = {
+                    id: user._id,
                     email: user.email,
                     name: user.name
                 }
@@ -64,6 +74,11 @@ const loginService = async (email1, password) => {
                         name: user.name
                     }
                 };
+            }
+        } else {
+            return {
+                EC: 1,
+                EM: "Tài khoản không tồn tại"
             }
         }
     } catch (error) {

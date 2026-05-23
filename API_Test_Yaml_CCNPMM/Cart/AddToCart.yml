@@ -5,13 +5,17 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8888/v1/api/cart
-  auth: inherit
-  body: json
-
-json:
-  productId: "PRODUCT_ID_HERE"
-  quantity: 1
+  url: http://localhost:8080/v1/api/cart
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
+  body:
+    type: json
+    data: |-
+      {
+        "productId": "6a0b46bcdd6221bc279f40ff",
+        "quantity": 1
+      }
 
 settings:
   encodeUrl: true

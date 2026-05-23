@@ -5,8 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8888/v1/api/cart
-  auth: inherit
+  url: http://localhost:8080/v1/api/cart
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
 
 settings:
   encodeUrl: true

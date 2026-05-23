@@ -6,12 +6,21 @@ info:
 http:
   method: POST
   url: http://localhost:8080/v1/api/login
-  auth: none
-  body: json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "hieu981.vn@gmail.com",
+        "password": "conga981"
+      }
 
-json:
-  email: "test@example.com"
-  password: "password123"
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.body && res.body.access_token) {
+          bru.setVar("token", res.body.access_token);
+        }
 
 settings:
   encodeUrl: true

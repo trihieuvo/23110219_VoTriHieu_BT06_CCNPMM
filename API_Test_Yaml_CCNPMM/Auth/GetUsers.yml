@@ -6,6 +6,9 @@ info:
 http:
   method: GET
   url: http://localhost:8080/v1/api/user
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
   auth: inherit
 
 settings:

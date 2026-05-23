@@ -20,7 +20,8 @@ const addToCart = async (req, res) => {
         const cart = await cartService.addToCart(userId, productId, quantity);
         return res.status(200).json(cart);
     } catch (error) {
-        return res.status(500).json({ message: error.message });
+        const status = error.message === "Product not found" ? 404 : 500;
+        return res.status(status).json({ message: error.message });
     }
 };
 

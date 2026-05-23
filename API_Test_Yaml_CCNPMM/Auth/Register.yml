@@ -7,12 +7,14 @@ http:
   method: POST
   url: http://localhost:8080/v1/api/register
   auth: none
-  body: json
-
-json:
-  email: "test@example.com"
-  password: "password123"
-  name: "Test User"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "23110219@student.hcmute.edu.vn",
+        "password": "123456",
+        "name": "Tri Hieu Vo"
+      }
 
 settings:
   encodeUrl: true

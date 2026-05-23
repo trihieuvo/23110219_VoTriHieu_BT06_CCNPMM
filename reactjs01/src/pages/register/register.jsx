@@ -7,19 +7,26 @@ const RegisterPage = () => {
     const navigate = useNavigate();
 
     const onFinish = async (values) => {
-        const { name, email, password } = values;
-        const res = await axios.post('/v1/api/register', { name, email, password });
+        try {
+            const { name, email, password } = values;
+            const res = await axios.post('/v1/api/register', { name, email, password });
 
-        if (res && res.data) {
-            notification.success({
-                message: "Đăng ký người dùng",
-                description: "Thành công"
-            });
-            navigate("/login");
-        } else {
+            if (res && res.data && res.data.EC === 0) {
+                notification.success({
+                    message: "Đăng ký người dùng",
+                    description: res.data.EM || "Thành công"
+                });
+                navigate("/login");
+            } else {
+                notification.error({
+                    message: "Đăng ký người dùng",
+                    description: res?.data?.EM || "Đăng ký thất bại"
+                });
+            }
+        } catch (error) {
             notification.error({
                 message: "Đăng ký người dùng",
-                description: "Có lỗi xảy ra"
+                description: error.response?.data?.EM || error.message || "Đăng ký thất bại"
             });
         }
     };
