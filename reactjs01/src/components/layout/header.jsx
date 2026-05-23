@@ -1,11 +1,13 @@
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { AuthContext } from '../../context/auth.context';
 import { ShoppingCart, User, Search, LogOut, Menu, X, Gamepad2, ChevronDown, Package } from 'lucide-react';
+import { clearCart } from '../../redux/cartSlice';
 
 const Header = () => {
     const { auth, setAuth } = useContext(AuthContext);
+    const dispatch = useDispatch();
     const { items } = useSelector((state) => state.cart);
     const cartCount = items.reduce((total, item) => total + item.quantity, 0);
 
@@ -21,6 +23,7 @@ const Header = () => {
             isAuthenticated: false,
             user: { email: "", name: "" },
         });
+        dispatch(clearCart());
         navigate('/login');
     };
 

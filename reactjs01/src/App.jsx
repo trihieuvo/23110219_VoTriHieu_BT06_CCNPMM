@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useEffect, useContext } from "react";
+import { useDispatch } from "react-redux";
 import LoginPage from "./pages/login/login";
 import RegisterPage from "./pages/register/register";
 import UserPage from "./pages/user";
@@ -10,6 +11,8 @@ import ProductDetail from "./pages/ProductDetail";
 import ProductSearch from "./pages/ProductSearch";
 import axios from "./util/axios-customize";
 import { AuthContext } from "./context/auth.context";
+import { fetchCart } from "./services/cartService";
+import { setCart } from "./redux/cartSlice";
 
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
@@ -18,9 +21,10 @@ import OrderDetail from "./pages/OrderDetail";
 
 function App() {
   const { setAuth } = useContext(AuthContext);
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    const fetchAccount = async () => {
+    const fetchAccountAndCart = async () => {
       try {
         const res = await axios.get('/v1/api/account');
         if (res && res.data) {
@@ -30,14 +34,20 @@ function App() {
               email: res.data.email,
               name: res.data.name
             }
-          })
+          });
+
+          // Load cart when user is logged in
+          const cartRes = await fetchCart();
+          if (cartRes && cartRes.data) {
+            dispatch(setCart(cartRes.data));
+          }
         }
       } catch (error) {
         console.log("Chưa đăng nhập hoặc token hết hạn");
       }
     }
     if (localStorage.getItem('access_token')) {
-      fetchAccount();
+      fetchAccountAndCart();
     }
   }, []);
 

@@ -31,7 +31,17 @@ const getCart = async (userId) => {
         // If not in redis, get from DB
         const cart = await Cart.findOne({ userId }).populate('items.productId');
         if (cart) {
-            const cartData = { items: cart.items, totalPrice: cart.totalPrice };
+            const formattedItems = cart.items.map(item => {
+                const prod = item.productId;
+                return {
+                    productId: prod ? prod._id.toString() : item.productId.toString(),
+                    quantity: item.quantity,
+                    price: item.price,
+                    name: prod ? prod.name : '',
+                    image: (prod && prod.images && prod.images.length > 0) ? prod.images[0] : ''
+                };
+            });
+            const cartData = { items: formattedItems, totalPrice: cart.totalPrice };
             await redisClient.set(redisKey, JSON.stringify(cartData), { EX: 3600 * 24 }); // expire in 24 hours
             return cartData;
         }
@@ -51,9 +61,10 @@ const addToCart = async (userId, productId, quantity) => {
         const redisKey = getCartRedisKey(userId);
         let cartData = await getCart(userId);
         
-        const existingItemIndex = cartData.items.findIndex(item => 
-            item.productId.toString() === productId || item.productId._id?.toString() === productId
-        );
+        const existingItemIndex = cartData.items.findIndex(item => {
+            const itemProdId = item.productId._id ? item.productId._id.toString() : item.productId.toString();
+            return itemProdId === productId;
+        });
 
         if (existingItemIndex > -1) {
             cartData.items[existingItemIndex].quantity += quantity;
@@ -63,7 +74,7 @@ const addToCart = async (userId, productId, quantity) => {
                 quantity,
                 price: product.price,
                 name: product.name,
-                image: product.image
+                image: (product.images && product.images.length > 0) ? product.images[0] : ''
             });
         }
 
@@ -83,9 +94,10 @@ const updateQuantity = async (userId, productId, quantity) => {
         const redisKey = getCartRedisKey(userId);
         let cartData = await getCart(userId);
 
-        const existingItemIndex = cartData.items.findIndex(item => 
-            item.productId.toString() === productId || item.productId._id?.toString() === productId
-        );
+        const existingItemIndex = cartData.items.findIndex(item => {
+            const itemProdId = item.productId._id ? item.productId._id.toString() : item.productId.toString();
+            return itemProdId === productId;
+        });
 
         if (existingItemIndex > -1) {
             cartData.items[existingItemIndex].quantity = quantity;
@@ -108,9 +120,10 @@ const removeFromCart = async (userId, productId) => {
         const redisKey = getCartRedisKey(userId);
         let cartData = await getCart(userId);
 
-        cartData.items = cartData.items.filter(item => 
-            item.productId.toString() !== productId && item.productId._id?.toString() !== productId
-        );
+        cartData.items = cartData.items.filter(item => {
+            const itemProdId = item.productId._id ? item.productId._id.toString() : item.productId.toString();
+            return itemProdId !== productId;
+        });
         cartData.totalPrice = calculateTotal(cartData.items);
         
         await redisClient.set(redisKey, JSON.stringify(cartData), { EX: 3600 * 24 });

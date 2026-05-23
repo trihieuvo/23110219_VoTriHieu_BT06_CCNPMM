@@ -1,11 +1,50 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { ShoppingCart, Eye } from 'lucide-react';
+import { notification } from 'antd';
+import { AuthContext } from '../../context/auth.context';
+import { addToCartApi } from '../../services/cartService';
+import { setCart } from '../../redux/cartSlice';
 
 const ProductCard = ({ product, index = 0 }) => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const { auth } = useContext(AuthContext);
+
     const discount = product.originalPrice > product.price 
         ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) 
         : 0;
+
+    const handleAddToCart = async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+
+        if (!auth.isAuthenticated) {
+            notification.warning({
+                message: "Yêu cầu đăng nhập",
+                description: "Vui lòng đăng nhập để thực hiện tính năng này."
+            });
+            navigate("/login");
+            return;
+        }
+
+        try {
+            const res = await addToCartApi(product._id, 1);
+            if (res && res.data) {
+                dispatch(setCart(res.data));
+                notification.success({
+                    message: "Giỏ hàng",
+                    description: `Đã thêm ${product.name} vào giỏ hàng!`
+                });
+            }
+        } catch (error) {
+            notification.error({
+                message: "Thêm vào giỏ hàng thất bại",
+                description: error.response?.data?.message || error.message || "Có lỗi xảy ra"
+            });
+        }
+    };
 
     return (
         <div 
@@ -59,7 +98,11 @@ const ProductCard = ({ product, index = 0 }) => {
                         )}
                     </div>
                     
-                    <button className="bg-gray-100 hover:bg-indigo-600 hover:text-white text-gray-500 p-2 rounded-lg transition-all duration-300 hover:scale-110 hover:shadow-md">
+                    <button 
+                        disabled={product.stock === 0}
+                        onClick={handleAddToCart}
+                        className="bg-gray-100 hover:bg-indigo-600 hover:text-white text-gray-500 p-2 rounded-lg transition-all duration-300 hover:scale-110 hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
                         <ShoppingCart className="h-4 w-4" />
                     </button>
                 </div>

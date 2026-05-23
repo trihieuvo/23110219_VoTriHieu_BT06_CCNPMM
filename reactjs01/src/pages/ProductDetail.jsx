@@ -1,19 +1,22 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState, useContext } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { notification } from 'antd';
 import axios from '../util/axios-customize';
 import ProductCard from '../components/common/ProductCard';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { FreeMode, Navigation, Thumbs } from 'swiper/modules';
 import { ShoppingCart, Heart, ShieldCheck, Truck, ChevronRight, Minus, Plus, ArrowRight } from 'lucide-react';
-
-// Import Swiper styles
-import 'swiper/css';
-import 'swiper/css/free-mode';
-import 'swiper/css/navigation';
-import 'swiper/css/thumbs';
+import { AuthContext } from '../context/auth.context';
+import { addToCartApi } from '../services/cartService';
+import { setCart } from '../redux/cartSlice';
 
 const ProductDetail = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
+    const { auth } = useContext(AuthContext);
+
     const [product, setProduct] = useState(null);
     const [relatedProducts, setRelatedProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -57,6 +60,44 @@ const ProductDetail = () => {
             setQuantity(prev => prev - 1);
         } else if (type === 'increase' && quantity < product.stock) {
             setQuantity(prev => prev + 1);
+        }
+    };
+
+    const handleAddToCart = async (showNotification = true) => {
+        if (!auth.isAuthenticated) {
+            notification.warning({
+                message: "Yêu cầu đăng nhập",
+                description: "Vui lòng đăng nhập để thực hiện tính năng này."
+            });
+            navigate("/login");
+            return false;
+        }
+
+        try {
+            const res = await addToCartApi(product._id, quantity);
+            if (res && res.data) {
+                dispatch(setCart(res.data));
+                if (showNotification) {
+                    notification.success({
+                        message: "Giỏ hàng",
+                        description: "Đã thêm sản phẩm vào giỏ hàng thành công!"
+                    });
+                }
+                return true;
+            }
+        } catch (error) {
+            notification.error({
+                message: "Thêm vào giỏ hàng thất bại",
+                description: error.response?.data?.message || error.message || "Có lỗi xảy ra"
+            });
+        }
+        return false;
+    };
+
+    const handleBuyNow = async () => {
+        const success = await handleAddToCart(false);
+        if (success) {
+            navigate("/cart");
         }
     };
 
@@ -186,12 +227,14 @@ const ProductDetail = () => {
                             <div className="flex space-x-3 mb-8 mt-auto">
                                 <button 
                                     disabled={product.stock === 0}
+                                    onClick={() => handleAddToCart()}
                                     className="flex-1 bg-white text-indigo-600 border-2 border-indigo-600 hover:bg-indigo-50 font-semibold py-3 px-6 rounded-xl flex items-center justify-center transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-md"
                                 >
                                     <ShoppingCart className="h-5 w-5 mr-2" /> Thêm vào giỏ
                                 </button>
                                 <button 
                                     disabled={product.stock === 0}
+                                    onClick={handleBuyNow}
                                     className="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-indigo-600/20 hover:shadow-indigo-500/30 hover:-translate-y-0.5"
                                 >
                                     Mua ngay

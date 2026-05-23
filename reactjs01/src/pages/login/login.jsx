@@ -1,11 +1,15 @@
 import React, { useContext } from 'react';
 import { Button, Form, Input, notification, Row, Col, Divider } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import axios from '../../util/axios-customize';
 import { AuthContext } from '../../context/auth.context';
+import { fetchCart } from '../../services/cartService';
+import { setCart } from '../../redux/cartSlice';
 
 const LoginPage = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const { setAuth } = useContext(AuthContext);
 
     const onFinish = async (values) => {
@@ -20,6 +24,17 @@ const LoginPage = () => {
                         name: res.data.user.name
                     }
                 });
+
+                // Load cart after login
+                try {
+                    const cartRes = await fetchCart();
+                    if (cartRes && cartRes.data) {
+                        dispatch(setCart(cartRes.data));
+                    }
+                } catch (cartErr) {
+                    console.log("Error loading cart after login", cartErr);
+                }
+
                 notification.success({
                     message: "Đăng nhập",
                     description: "Thành công"
