@@ -1,0 +1,15 @@
+info:
+  name: Remove from Cart
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: http://localhost:8888/v1/api/cart/PRODUCT_ID_HERE
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

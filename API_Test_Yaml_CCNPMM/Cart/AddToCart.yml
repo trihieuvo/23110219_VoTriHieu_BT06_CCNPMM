@@ -1,0 +1,20 @@
+info:
+  name: Add to Cart
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8888/v1/api/cart
+  auth: inherit
+  body: json
+
+json:
+  productId: "PRODUCT_ID_HERE"
+  quantity: 1
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

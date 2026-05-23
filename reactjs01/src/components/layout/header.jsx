@@ -1,10 +1,14 @@
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { AuthContext } from '../../context/auth.context';
-import { ShoppingCart, User, Search, LogOut, Menu, X, Gamepad2, ChevronDown } from 'lucide-react';
+import { ShoppingCart, User, Search, LogOut, Menu, X, Gamepad2, ChevronDown, Package } from 'lucide-react';
 
 const Header = () => {
     const { auth, setAuth } = useContext(AuthContext);
+    const { items } = useSelector((state) => state.cart);
+    const cartCount = items.reduce((total, item) => total + item.quantity, 0);
+
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
@@ -65,7 +69,9 @@ const Header = () => {
                         <div className="flex items-center space-x-3 border-l border-gray-200 ml-2 pl-4">
                             <Link to="/cart" className="text-gray-500 hover:text-indigo-600 relative p-2 rounded-lg hover:bg-indigo-50/50 transition-all duration-200">
                                 <ShoppingCart className="h-5 w-5" />
-                                <span className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-red-500 to-rose-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center shadow-sm">0</span>
+                                {cartCount > 0 && (
+                                    <span className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-red-500 to-rose-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center shadow-sm">{cartCount}</span>
+                                )}
                             </Link>
 
                             {auth.isAuthenticated ? (
@@ -83,7 +89,9 @@ const Header = () => {
                                                 <p className="text-xs text-gray-400">Đăng nhập với</p>
                                                 <p className="text-sm text-gray-700 font-medium truncate">{auth.user.email}</p>
                                             </div>
-                                            <Link to="/profile" className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">Tài khoản</Link>
+                                            <Link to="/orders" className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors flex items-center">
+                                                <Package className="h-4 w-4 mr-2" /> Đơn hàng của tôi
+                                            </Link>
                                             <button onClick={handleLogout} className="block w-full text-left px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors flex items-center">
                                                 <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
                                             </button>
@@ -125,7 +133,7 @@ const Header = () => {
                         <Link to="/" className="block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors">Trang chủ</Link>
                         <Link to="/search" className="block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors">Sản phẩm</Link>
                         <Link to="/cart" className="block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors flex items-center">
-                            <ShoppingCart className="h-4 w-4 mr-2" /> Giỏ hàng (0)
+                            <ShoppingCart className="h-4 w-4 mr-2" /> Giỏ hàng {cartCount > 0 && `(${cartCount})`}
                         </Link>
                     </div>
                     <div className="pt-3 border-t border-gray-100">
@@ -135,6 +143,9 @@ const Header = () => {
                                     <p className="text-sm font-medium text-gray-800">{auth.user.name}</p>
                                     <p className="text-xs text-gray-500">{auth.user.email}</p>
                                 </div>
+                                <Link to="/orders" className="block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors flex items-center">
+                                    <Package className="h-4 w-4 mr-2" /> Đơn hàng của tôi
+                                </Link>
                                 <button onClick={handleLogout} className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition-colors flex items-center">
                                     <LogOut className="h-4 w-4 mr-2" /> Đăng xuất
                                 </button>

@@ -34,4 +34,19 @@ routerAPI.get("/products/most-viewed", getMostViewedProducts);
 routerAPI.get("/products/:id", getProductDetail);
 routerAPI.get("/products/:id/related", getRelatedProducts);
 
+const { getCart, addToCart, updateQuantity, removeFromCart } = require('../controllers/cartController');
+const { checkoutCart, getHistory, getDetail, cancel } = require('../controllers/orderController');
+
+// Cart
+routerAPI.get("/cart", auth, getCart);
+routerAPI.post("/cart", auth, addToCart);
+routerAPI.put("/cart", auth, updateQuantity);
+routerAPI.delete("/cart/:productId", auth, removeFromCart);
+
+// Orders
+routerAPI.post("/orders/checkout", auth, checkoutCart);
+routerAPI.get("/orders/history", auth, getHistory);
+routerAPI.get("/orders/:id", auth, getDetail);
+routerAPI.put("/orders/:id/cancel", auth, cancel);
+
 module.exports = routerAPI;

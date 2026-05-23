@@ -20,6 +20,15 @@ app.use('/v1/api/', apiRoutes);
     try {
         //kết nối database 
         await connection();
+        
+        //kết nối redis
+        const { connectRedis } = require('./config/redis');
+        await connectRedis();
+
+        //bắt đầu cron jobs
+        const { startCronJobs } = require('./services/cronService');
+        startCronJobs();
+
         //nghe port 
         app.listen(port, () => {
             console.log(`Backend Nodejs App listening on port ${port}`)

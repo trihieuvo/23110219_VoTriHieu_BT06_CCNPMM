@@ -11,6 +11,11 @@ import ProductSearch from "./pages/ProductSearch";
 import axios from "./util/axios-customize";
 import { AuthContext } from "./context/auth.context";
 
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import OrderHistory from "./pages/OrderHistory";
+import OrderDetail from "./pages/OrderDetail";
+
 function App() {
   const { setAuth } = useContext(AuthContext);
 
@@ -48,6 +53,10 @@ function App() {
             <Route path="/user" element={<UserPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/orders" element={<OrderHistory />} />
+            <Route path="/orders/:id" element={<OrderDetail />} />
           </Routes>
         </main>
         <Footer />

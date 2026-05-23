@@ -17,7 +17,9 @@
     "react-dom": "^19.2.6",
     "react-intersection-observer": "^10.0.3",
     "react-router-dom": "^7.15.0",
-    "swiper": "^12.1.4"
+    "swiper": "^12.1.4",
+    "@reduxjs/toolkit": "^2.2.1",
+    "react-redux": "^9.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

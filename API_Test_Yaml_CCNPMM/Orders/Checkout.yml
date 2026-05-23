@@ -1,0 +1,22 @@
+info:
+  name: Checkout
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8888/v1/api/orders/checkout
+  auth: inherit
+  body: json
+
+json:
+  address: "123 Main St"
+  phone: "0123456789"
+  notes: "Please deliver fast"
+  paymentMethod: "COD"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
