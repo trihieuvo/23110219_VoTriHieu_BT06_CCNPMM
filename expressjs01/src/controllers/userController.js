@@ -1,4 +1,4 @@
-const { createUserService, loginService } = require('../services/userService');
+const { createUserService, loginService, resetPasswordService } = require('../services/userService');
 const User = require('../models/user');
 
 const createUser = async (req, res) => {
@@ -36,4 +36,16 @@ const getAccount = async (req, res) => {
     return res.status(200).json(req.user);
 }
 
-module.exports = { createUser, handleLogin, getUser, getAccount };
+const resetPassword = async (req, res) => {
+    const { email, newPassword } = req.body || {};
+    if (!email || !newPassword) return res.status(400).json({ EM: "Vui lòng nhập Email và Mật khẩu mới", EC: -1 });
+    
+    const data = await resetPasswordService(email, newPassword);
+    if (data && data.EC === 0) {
+        return res.status(200).json(data);
+    } else {
+        return res.status(400).json(data || { EM: "Cập nhật mật khẩu thất bại", EC: -1 });
+    }
+}
+
+module.exports = { createUser, handleLogin, getUser, getAccount, resetPassword };

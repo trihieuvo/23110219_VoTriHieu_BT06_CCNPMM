@@ -87,4 +87,30 @@ const loginService = async (email1, password) => {
     }
 }
 
-module.exports = { createUserService, loginService };
+const resetPasswordService = async (email, newPassword) => {
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return {
+                EC: 1,
+                EM: "Tài khoản với email này không tồn tại"
+            };
+        }
+
+        const hashPassword = await bcrypt.hash(newPassword, saltRounds);
+        await User.updateOne({ email }, { password: hashPassword });
+
+        return {
+            EC: 0,
+            EM: "Cập nhật mật khẩu thành công"
+        };
+    } catch (error) {
+        console.log("Reset password error: ", error);
+        return {
+            EC: -1,
+            EM: "Lỗi hệ thống khi cập nhật mật khẩu"
+        };
+    }
+}
+
+module.exports = { createUserService, loginService, resetPasswordService };

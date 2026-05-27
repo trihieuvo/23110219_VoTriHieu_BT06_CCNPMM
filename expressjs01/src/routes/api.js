@@ -1,5 +1,5 @@
 const express = require('express');
-const { createUser, handleLogin, getUser, getAccount } = require('../controllers/userController');
+const { createUser, handleLogin, getUser, getAccount, resetPassword } = require('../controllers/userController');
 const { getCategories } = require('../controllers/categoryController');
 const {
     getProducts,
@@ -22,6 +22,7 @@ routerAPI.post("/register", createUser);
 routerAPI.post("/login", handleLogin);
 routerAPI.get("/user", auth, getUser);
 routerAPI.get("/account", auth, getAccount);
+routerAPI.post("/reset-password", resetPassword);
 
 // Category
 routerAPI.get("/categories", getCategories);
