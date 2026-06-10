@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const OrderDetail = require('../models/OrderDetail');
 const cartService = require('./cartService');
+const Product = require('../models/Product');
 
 const checkout = async (userId, data) => {
     try {
@@ -12,7 +13,41 @@ const checkout = async (userId, data) => {
             throw new Error("Cart is empty");
         }
 
-        // Tạo order
+        // 1. Kiểm tra tồn kho của tất cả sản phẩm trong giỏ hàng
+        const productIds = cartData.items.map(item => item.productId._id || item.productId);
+        const products = await Product.find({ _id: { $in: productIds } });
+
+        for (const item of cartData.items) {
+            const prodId = (item.productId._id || item.productId).toString();
+            const dbProduct = products.find(p => p._id.toString() === prodId);
+            if (!dbProduct) {
+                throw new Error(`Sản phẩm với ID ${prodId} không tồn tại trong hệ thống.`);
+            }
+            if (dbProduct.stock < item.quantity) {
+                throw new Error(`Sản phẩm "${dbProduct.name}" không đủ số lượng trong kho (Yêu cầu: ${item.quantity}, Hiện còn: ${dbProduct.stock}).`);
+            }
+        }
+
+        // 2. Trừ tồn kho (stock) và cộng số lượng đã bán (sold)
+        for (const item of cartData.items) {
+            const prodId = item.productId._id || item.productId;
+            const updateResult = await Product.updateOne(
+                { _id: prodId, stock: { $gte: item.quantity } },
+                { 
+                    $inc: { 
+                        stock: -item.quantity, 
+                        sold: item.quantity 
+                    } 
+                }
+            );
+            
+            // Phòng trường hợp có tranh chấp tồn kho xảy ra song song cực kỳ nhanh
+            if (updateResult.modifiedCount === 0) {
+                throw new Error(`Có lỗi xảy ra khi cập nhật tồn kho cho sản phẩm. Vui lòng thử lại.`);
+            }
+        }
+
+        // 3. Tạo order
         const newOrder = new Order({
             userId,
             address,
@@ -24,7 +59,7 @@ const checkout = async (userId, data) => {
         });
         const savedOrder = await newOrder.save();
 
-        // Lưu order details
+        // 4. Lưu chi tiết đơn hàng (order details)
         const orderDetails = cartData.items.map(item => ({
             orderId: savedOrder._id,
             productId: item.productId._id || item.productId,
@@ -33,7 +68,7 @@ const checkout = async (userId, data) => {
         }));
         await OrderDetail.insertMany(orderDetails);
 
-        // Xóa giỏ hàng sau khi đặt hàng thành công
+        // 5. Xóa giỏ hàng sau khi đặt hàng thành công
         await cartService.clearCart(userId);
 
         return savedOrder;
@@ -78,6 +113,20 @@ const cancelOrder = async (orderId, userId) => {
 
         if (order.status === 1 || order.status === 2) {
             order.status = 6; // Hủy thành công
+
+            // Hoàn lại tồn kho cho các sản phẩm trong đơn hàng
+            const details = await OrderDetail.find({ orderId });
+            for (const item of details) {
+                await Product.updateOne(
+                    { _id: item.productId },
+                    { 
+                        $inc: { 
+                            stock: item.quantity, 
+                            sold: -item.quantity 
+                        } 
+                    }
+                );
+            }
         } else if (order.status === 3) {
             order.status = 7; // Yêu cầu hủy
         } else {

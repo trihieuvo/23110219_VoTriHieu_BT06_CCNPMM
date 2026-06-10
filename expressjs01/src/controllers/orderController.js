@@ -6,7 +6,7 @@ const checkoutCart = async (req, res) => {
         const order = await checkout(userId, req.body);
         return res.status(200).json({ message: "Checkout successful", order });
     } catch (error) {
-        const status = error.message === "Cart is empty" ? 400 : 500;
+        const status = (error.message === "Cart is empty" || error.message.includes("không đủ") || error.message.includes("không tồn tại")) ? 400 : 500;
         return res.status(status).json({ message: error.message });
     }
 };

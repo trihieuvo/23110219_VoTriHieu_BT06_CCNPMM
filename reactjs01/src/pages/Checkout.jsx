@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { notification } from 'antd';
 import { checkoutApi } from '../services/orderService';
 import { clearCart } from '../redux/cartSlice';
 
@@ -31,11 +32,19 @@ const Checkout = () => {
       if (res && res.data) {
         // Clear cart locally
         dispatch(clearCart());
-        alert("Đặt hàng thành công!");
+        notification.success({
+          message: "Đặt hàng thành công",
+          description: "Đơn hàng của bạn đã được ghi nhận và đang chờ xử lý."
+        });
         navigate('/orders');
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Đã xảy ra lỗi khi đặt hàng.");
+      const errMsg = err.response?.data?.message || "Đã xảy ra lỗi khi đặt hàng.";
+      setError(errMsg);
+      notification.error({
+        message: "Đặt hàng thất bại",
+        description: errMsg
+      });
     } finally {
       setLoading(false);
     }

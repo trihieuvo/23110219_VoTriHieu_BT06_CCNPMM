@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { notification } from 'antd';
 import { getOrderDetailApi, cancelOrderApi } from '../services/orderService';
 import { ArrowLeft, CheckCircle2, Package, Truck, Home, XCircle } from 'lucide-react';
 
@@ -40,10 +41,16 @@ const OrderDetail = () => {
     setCanceling(true);
     try {
       await cancelOrderApi(id);
-      alert("Hủy đơn hàng thành công (hoặc đã gửi yêu cầu)!");
+      notification.success({
+        message: "Hủy đơn hàng",
+        description: "Đã hủy đơn hàng thành công hoặc gửi yêu cầu hủy."
+      });
       fetchDetail(); // Reload data
     } catch (error) {
-      alert(error.response?.data?.message || "Không thể hủy đơn hàng.");
+      notification.error({
+        message: "Hủy đơn hàng thất bại",
+        description: error.response?.data?.message || "Không thể hủy đơn hàng."
+      });
     } finally {
       setCanceling(false);
     }

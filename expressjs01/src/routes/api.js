@@ -50,4 +50,11 @@ routerAPI.get("/orders/history", auth, getHistory);
 routerAPI.get("/orders/:id", auth, getDetail);
 routerAPI.put("/orders/:id/cancel", auth, cancel);
 
+const { getAdminOrders, updateOrderStatus } = require('../controllers/adminController');
+const admin = require('../middleware/admin');
+
+// Admin
+routerAPI.get("/admin/orders", auth, admin, getAdminOrders);
+routerAPI.put("/admin/orders/:id/status", auth, admin, updateOrderStatus);
+
 module.exports = routerAPI;
